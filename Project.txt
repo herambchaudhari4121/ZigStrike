@@ -1,0 +1,56 @@
+##PROJECT: EVASIVE SHELLCODE LOADER IN ZIG
+This document outlines a small, educational project to implement a basic shellcode loader using the Zig programming language, focusing on fundamental low-level concepts and initial evasion techniques.
+
+PROJECT GOAL
+Create a minimal executable in Zig that loads and executes a simple, self-contained shellcode payload while employing a basic method (XOR encoding) to avoid common static detection signatures.
+
+THIS PROJECT IS FOR EDUCATIONAL AND ETHICAL TESTING PURPOSES ONLY. DO NOT USE THIS KNOWLEDGE TO HARM SYSTEMS YOU DO NOT OWN OR HAVE PERMISSION TO TEST.
+
+STEP 1: ENVIRONMENT SETUP
+Install Zig: Ensure the Zig compiler is installed on your system.
+
+Generate Shellcode: Use an authorized tool (like Msfvenom) to generate a small, simple payload for your target OS (e.g., a Windows MessageBox payload).
+
+Example (Windows MessageBox Payload):
+
+msfvenom -p windows/messagebox -f raw -o shellcode.bin
+Convert to Zig Array: Convert the raw binary output into a hexadecimal byte array format suitable for inclusion in your Zig source file.
+
+STEP 2: IMPLEMENT BASIC EVASION
+To avoid static detection, the shellcode will be stored in an encoded format within the executable's data section.
+
+Simple Encoding: Apply a basic, single-byte XOR cipher to the raw shellcode bytes. Use a single, non-zero key (e.g., 0xAA).
+
+Store Encoded Payload: Define the XOR-encoded shellcode as a const byte array in your Zig file (encoded_payload: []const u8). This effectively hides the payload in the read-only data section (.rdata).
+
+STEP 3: ZIG LOADER LOGIC (loader.zig)
+The Zig code will perform the dynamic decoding and execution of the payload at runtime. This involves interfacing with low-level operating system APIs.
+
+Decode Shellcode: Implement a loop to XOR-decode the encoded_payload back into a temporary, unencoded buffer in memory.
+
+Allocate Executable Memory: Use Zig's wrappers for the Windows API function VirtualAlloc (or an equivalent syscall on Linux/macOS) to reserve and commit a region of memory with Read, Write, and Execute (RWX) permissions.
+
+Note: Using VirtualAlloc is a common technique, but advanced loaders like ZigStrike employ even stealthier methods (e.g., file mapping) to avoid EDR flags associated with this API call.
+
+Copy and Execute:
+
+Copy the newly decoded, raw shellcode bytes into the RWX memory region.
+
+Cast the memory address of the shellcode to a function pointer and call it to transfer execution control to the payload.
+
+STEP 4: COMPILATION AND TESTING
+Compile: Compile your Zig project into a standalone executable, specifying the target architecture.
+
+zig build-exe loader.zig --name my_loader -target x86_64-windows
+Test: Run the compiled executable (my_loader.exe) and verify that the shellcode (e.g., the message box) executes successfully.
+
+LEARNING OUTCOMES
+Understand Shellcode Anatomy and its need for a loader.
+
+Master Low-Level Memory Allocation using APIs like VirtualAlloc.
+
+Implement a basic Evasion Technique (XOR encoding) to bypass static analysis.
+
+Gain experience using Zig for Systems Programming and OS API interaction.
+
+This video provides an introduction to the Zig Build System and its capabilities, which are essential for compiling and structuring a complex project like a shellcode loader written in Zig. Zig Build System & How to Build Software From Source • Andrew Kelley • GOTO 2023
